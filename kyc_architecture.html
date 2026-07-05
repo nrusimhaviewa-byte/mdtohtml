@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kyc_architecture.md</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        pre {
+            background-color: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow: auto;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+            background-color: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-size: 85%;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 6px 13px;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        img {
+            max-width: 100%;
+        }
+    </style>
+    <!-- Add Mermaid JS support -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+        
+        // Find code blocks that markdown generated with class="mermaid" or language-mermaid
+        document.addEventListener("DOMContentLoaded", function() {
+            const codeBlocks = document.querySelectorAll('code.language-mermaid');
+            codeBlocks.forEach(block => {
+                const parent = block.parentElement; // Usually a <pre> tag
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.textContent = block.textContent;
+                parent.replaceWith(mermaidDiv);
+            });
+        });
+    </script>
+</head>
+<body>
+    <h1 id="adk-20-multi-agent-architecture-kyc-maker-agents">ADK 2.0 Multi-Agent Architecture: KYC Maker Agents</h1>
+<p>This diagram illustrates a scalable <strong>ADK 2.0 Multi-Agent Architecture</strong> tailored for a KYC (Know Your Customer) onboarding workflow. It utilizes a <strong>Maker-Checker</strong> pattern where specialized "Maker" agents process the data, and an Orchestrator manages the flow before handing off to the final approval layer.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">graph</span><span class="w"> </span><span class="n">TD</span>
+<span class="w">    </span><span class="o">%%</span><span class="w"> </span><span class="n">Define</span><span class="w"> </span><span class="n">Styles</span>
+<span class="w">    </span><span class="n">classDef</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="n">fill</span><span class="o">:</span><span class="err">#</span><span class="n">e1f5fe</span><span class="p">,</span><span class="n">stroke</span><span class="o">:</span><span class="err">#</span><span class="mo">03</span><span class="n">a9f4</span><span class="p">,</span><span class="n">stroke</span><span class="o">-</span><span class="n">width</span><span class="o">:</span><span class="mi">2</span><span class="n">px</span><span class="p">;</span>
+<span class="w">    </span><span class="n">classDef</span><span class="w"> </span><span class="n">orchestrator</span><span class="w"> </span><span class="n">fill</span><span class="o">:</span><span class="err">#</span><span class="n">fff3e0</span><span class="p">,</span><span class="n">stroke</span><span class="o">:</span><span class="err">#</span><span class="n">ff9800</span><span class="p">,</span><span class="n">stroke</span><span class="o">-</span><span class="n">width</span><span class="o">:</span><span class="mi">2</span><span class="n">px</span><span class="p">;</span>
+<span class="w">    </span><span class="n">classDef</span><span class="w"> </span><span class="n">agent</span><span class="w"> </span><span class="n">fill</span><span class="o">:</span><span class="err">#</span><span class="n">f3e5f5</span><span class="p">,</span><span class="n">stroke</span><span class="o">:</span><span class="err">#</span><span class="mi">9</span><span class="n">c27b0</span><span class="p">,</span><span class="n">stroke</span><span class="o">-</span><span class="n">width</span><span class="o">:</span><span class="mi">2</span><span class="n">px</span><span class="p">;</span>
+<span class="w">    </span><span class="n">classDef</span><span class="w"> </span><span class="n">external</span><span class="w"> </span><span class="n">fill</span><span class="o">:</span><span class="err">#</span><span class="n">e8f5e9</span><span class="p">,</span><span class="n">stroke</span><span class="o">:</span><span class="err">#</span><span class="mi">4</span><span class="n">caf50</span><span class="p">,</span><span class="n">stroke</span><span class="o">-</span><span class="n">width</span><span class="o">:</span><span class="mi">2</span><span class="n">px</span><span class="p">;</span>
+<span class="w">    </span><span class="n">classDef</span><span class="w"> </span><span class="n">database</span><span class="w"> </span><span class="n">fill</span><span class="o">:</span><span class="err">#</span><span class="n">eceff1</span><span class="p">,</span><span class="n">stroke</span><span class="o">:</span><span class="err">#</span><span class="mi">607</span><span class="n">d8b</span><span class="p">,</span><span class="n">stroke</span><span class="o">-</span><span class="n">width</span><span class="o">:</span><span class="mi">2</span><span class="n">px</span><span class="p">;</span>
+
+<span class="w">    </span><span class="o">%%</span><span class="w"> </span><span class="n">Nodes</span>
+<span class="w">    </span><span class="n">U</span><span class="p">((</span><span class="n">User</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Applicant</span><span class="p">))</span><span class="o">:::</span><span class="n">user</span>
+
+<span class="w">    </span><span class="n">subgraph</span><span class="w"> </span><span class="n">ADK</span><span class="w"> </span><span class="mf">2.0</span><span class="w"> </span><span class="n">Orchestration</span><span class="w"> </span><span class="n">Layer</span>
+<span class="w">        </span><span class="n">O</span><span class="p">[</span><span class="n">KYC</span><span class="w"> </span><span class="n">Orchestrator</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">orchestrator</span>
+<span class="w">    </span><span class="n">end</span>
+
+<span class="w">    </span><span class="n">subgraph</span><span class="w"> </span><span class="n">KYC</span><span class="w"> </span><span class="n">Maker</span><span class="w"> </span><span class="n">Agents</span>
+<span class="w">        </span><span class="n">A1</span><span class="p">[</span><span class="n">Document</span><span class="w"> </span><span class="n">Parsing</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">agent</span>
+<span class="w">        </span><span class="n">A2</span><span class="p">[</span><span class="n">Identity</span><span class="w"> </span><span class="n">Verification</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">agent</span>
+<span class="w">        </span><span class="n">A3</span><span class="p">[</span><span class="n">AML</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Sanctions</span><span class="w"> </span><span class="n">Screening</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">agent</span>
+<span class="w">        </span><span class="n">A4</span><span class="p">[</span><span class="n">Risk</span><span class="w"> </span><span class="n">Assessment</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">agent</span>
+<span class="w">    </span><span class="n">end</span>
+
+<span class="w">    </span><span class="n">subgraph</span><span class="w"> </span><span class="n">External</span><span class="w"> </span><span class="n">APIs</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Services</span>
+<span class="w">        </span><span class="n">OCR</span><span class="p">[</span><span class="n">OCR</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Vision</span><span class="w"> </span><span class="n">API</span><span class="p">]</span><span class="o">:::</span><span class="n">external</span>
+<span class="w">        </span><span class="n">Bio</span><span class="p">[</span><span class="n">Biometric</span><span class="w"> </span><span class="n">Verification</span><span class="w"> </span><span class="n">API</span><span class="p">]</span><span class="o">:::</span><span class="n">external</span>
+<span class="w">        </span><span class="n">DB_Watchlist</span><span class="p">[(</span><span class="n">Global</span><span class="w"> </span><span class="n">Watchlists</span><span class="p">)]</span><span class="o">:::</span><span class="n">database</span>
+<span class="w">    </span><span class="n">end</span>
+
+<span class="w">    </span><span class="n">subgraph</span><span class="w"> </span><span class="n">Checker</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Approval</span><span class="w"> </span><span class="n">Layer</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">KYC</span><span class="w"> </span><span class="n">Checker</span><span class="w"> </span><span class="n">Agent</span><span class="p">]</span><span class="o">:::</span><span class="n">agent</span>
+<span class="w">        </span><span class="n">HIL</span><span class="p">{{</span><span class="n">Human</span><span class="o">-</span><span class="k">in</span><span class="o">-</span><span class="n">the</span><span class="o">-</span><span class="n">Loop</span><span class="w"> </span><span class="n">Analyst</span><span class="p">}}</span><span class="o">:::</span><span class="n">user</span>
+<span class="w">    </span><span class="n">end</span>
+
+<span class="w">    </span><span class="o">%%</span><span class="w"> </span><span class="n">Flow</span>
+<span class="w">    </span><span class="n">U</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Submits</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Selfie</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+
+<span class="w">    </span><span class="n">O</span><span class="w"> </span><span class="o">--&gt;|</span><span class="mf">1.</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="n">Docs</span><span class="o">|</span><span class="w"> </span><span class="n">A1</span>
+<span class="w">    </span><span class="n">A1</span><span class="w"> </span><span class="o">&lt;--&gt;|</span><span class="n">Extracts</span><span class="w"> </span><span class="n">Text</span><span class="o">|</span><span class="w"> </span><span class="n">OCR</span>
+<span class="w">    </span><span class="n">A1</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Structured</span><span class="w"> </span><span class="n">Data</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+
+<span class="w">    </span><span class="n">O</span><span class="w"> </span><span class="o">--&gt;|</span><span class="mf">2.</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="n">Face</span><span class="o">/</span><span class="n">ID</span><span class="o">|</span><span class="w"> </span><span class="n">A2</span>
+<span class="w">    </span><span class="n">A2</span><span class="w"> </span><span class="o">&lt;--&gt;|</span><span class="n">Matches</span><span class="w"> </span><span class="n">Face</span><span class="o">|</span><span class="w"> </span><span class="n">Bio</span>
+<span class="w">    </span><span class="n">A2</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Liveness</span><span class="w"> </span><span class="n">Score</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+
+<span class="w">    </span><span class="n">O</span><span class="w"> </span><span class="o">--&gt;|</span><span class="mf">3.</span><span class="w"> </span><span class="n">Routes</span><span class="w"> </span><span class="n">Details</span><span class="o">|</span><span class="w"> </span><span class="n">A3</span>
+<span class="w">    </span><span class="n">A3</span><span class="w"> </span><span class="o">&lt;--&gt;|</span><span class="n">Checks</span><span class="w"> </span><span class="n">DBs</span><span class="o">|</span><span class="w"> </span><span class="n">DB_Watchlist</span>
+<span class="w">    </span><span class="n">A3</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Sanctions</span><span class="w"> </span><span class="n">Report</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+
+<span class="w">    </span><span class="n">O</span><span class="w"> </span><span class="o">--&gt;|</span><span class="mf">4.</span><span class="w"> </span><span class="n">Aggregates</span><span class="w"> </span><span class="n">Data</span><span class="o">|</span><span class="w"> </span><span class="n">A4</span>
+<span class="w">    </span><span class="n">A4</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Assigns</span><span class="w"> </span><span class="n">Risk</span><span class="w"> </span><span class="n">Score</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+
+<span class="w">    </span><span class="n">O</span><span class="w"> </span><span class="o">--&gt;|</span><span class="mf">5.</span><span class="w"> </span><span class="n">Submits</span><span class="w"> </span><span class="n">Maker</span><span class="w"> </span><span class="n">Profile</span><span class="o">|</span><span class="w"> </span><span class="n">C</span>
+
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Auto</span><span class="o">-</span><span class="n">Approve</span><span class="w"> </span><span class="p">(</span><span class="n">Low</span><span class="w"> </span><span class="n">Risk</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">Success</span><span class="p">[</span><span class="n">Account</span><span class="w"> </span><span class="n">Approved</span><span class="p">]</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Auto</span><span class="o">-</span><span class="n">Reject</span><span class="w"> </span><span class="p">(</span><span class="n">High</span><span class="w"> </span><span class="n">Risk</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">Reject</span><span class="p">[</span><span class="n">Account</span><span class="w"> </span><span class="n">Rejected</span><span class="p">]</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Manual</span><span class="w"> </span><span class="n">Review</span><span class="w"> </span><span class="p">(</span><span class="n">Medium</span><span class="w"> </span><span class="n">Risk</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">HIL</span>
+
+<span class="w">    </span><span class="n">HIL</span><span class="w"> </span><span class="o">--&gt;|</span><span class="n">Final</span><span class="w"> </span><span class="n">Decision</span><span class="o">|</span><span class="w"> </span><span class="n">O</span>
+</code></pre></div>
+
+<h3 id="agent-roles-breakdown">Agent Roles Breakdown:</h3>
+<ol>
+<li><strong>KYC Orchestrator Agent</strong>: Acts as the central router in the ADK 2.0 framework. It breaks down the user's application into parallel tasks and delegates them to the specialized Maker agents.</li>
+<li><strong>Document Parsing Agent</strong>: Extracts structured data (Name, DOB, ID Number) from raw images using Vision/OCR tools.</li>
+<li><strong>Identity Verification Agent</strong>: Validates the authenticity of the ID document and performs facial matching/liveness checks against the user's selfie.</li>
+<li><strong>AML &amp; Sanctions Screening Agent</strong>: Cross-references the extracted name against global watchlists, PEP (Politically Exposed Persons) databases, and adverse media.</li>
+<li><strong>Risk Assessment Agent</strong>: Synthesizes the outputs from the other Maker agents to generate a unified risk profile and confidence score.</li>
+<li><strong>KYC Checker Agent / Human</strong>: Acts as the final quality gate. It automatically approves or rejects based on strict thresholds, escalating edge cases to a human analyst.</li>
+</ol>
+</body>
+</html>

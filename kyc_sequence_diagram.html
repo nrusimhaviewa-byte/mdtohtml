@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kyc_sequence_diagram.md</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        pre {
+            background-color: #f6f8fa;
+            padding: 16px;
+            border-radius: 6px;
+            overflow: auto;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+            background-color: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-size: 85%;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 6px 13px;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        img {
+            max-width: 100%;
+        }
+    </style>
+    <!-- Add Mermaid JS support -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+        
+        // Find code blocks that markdown generated with class="mermaid" or language-mermaid
+        document.addEventListener("DOMContentLoaded", function() {
+            const codeBlocks = document.querySelectorAll('code.language-mermaid');
+            codeBlocks.forEach(block => {
+                const parent = block.parentElement; // Usually a <pre> tag
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.textContent = block.textContent;
+                parent.replaceWith(mermaidDiv);
+            });
+        });
+    </script>
+</head>
+<body>
+    <h1 id="kyc-multi-agent-sequence-diagram">KYC Multi-Agent Sequence Diagram</h1>
+<p>This sequence diagram illustrates the detailed interactions within the ADK 2.0 KYC Multi-Agent architecture. It mirrors the flow of a Supervisor (Hub) coordinating between deterministic agents (data fetchers/extractors), non-deterministic agents (analyzers/reviewers), and human oversight.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">sequenceDiagram</span>
+<span class="w">    </span><span class="s">autonumber</span>
+
+<span class="w">    </span><span class="n">actor</span><span class="w"> </span><span class="n">Maker</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">KYC</span><span class="w"> </span><span class="n">Maker</span><span class="w"> </span><span class="p">(</span><span class="n">Portal</span><span class="p">)</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">Hub</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">Supervisor</span><span class="w"> </span><span class="n">Agent</span><span class="w"> </span><span class="p">(</span><span class="n">Hub</span><span class="p">)</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">Pipeline</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">Workflow</span><span class="w"> </span><span class="n">Pipeline</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">DetAgents</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">Deterministic</span><span class="w"> </span><span class="n">Agents</span><span class="o">&lt;</span><span class="n">br</span><span class="o">/&gt;</span><span class="p">(</span><span class="n">Extract</span><span class="p">,</span><span class="w"> </span><span class="n">Validate</span><span class="p">)</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">ND_Agents</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">Non</span><span class="o">-</span><span class="n">Deterministic</span><span class="w"> </span><span class="n">Agents</span><span class="o">&lt;</span><span class="n">br</span><span class="o">/&gt;</span><span class="p">(</span><span class="n">Analyze</span><span class="p">,</span><span class="w"> </span><span class="n">Risk</span><span class="p">)</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">Tools</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">MCP</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Tools</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">APIs</span>
+<span class="w">    </span><span class="n">participant</span><span class="w"> </span><span class="n">Human</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">Reviewer</span><span class="w"> </span><span class="p">(</span><span class="n">Human</span><span class="p">)</span>
+
+<span class="w">    </span><span class="n">Maker</span><span class="o">-&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span><span class="mf">1.</span><span class="w"> </span><span class="n">Create</span><span class="o">/</span><span class="n">Open</span><span class="w"> </span><span class="n">KYC</span><span class="w"> </span><span class="n">Case</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">Hub</span>
+
+<span class="w">    </span><span class="n">Hub</span><span class="o">-&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span><span class="mf">2.</span><span class="w"> </span><span class="n">Create</span><span class="w"> </span><span class="n">Execution</span><span class="w"> </span><span class="n">Plan</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Initialize</span><span class="w"> </span><span class="n">State</span>
+
+<span class="w">    </span><span class="n">Hub</span><span class="o">-&gt;&gt;</span><span class="n">Pipeline</span><span class="p">:</span><span class="w"> </span><span class="mf">3.</span><span class="w"> </span><span class="n">Trigger</span><span class="w"> </span><span class="n">Sequential</span><span class="w"> </span><span class="n">Workflow</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">Pipeline</span>
+
+<span class="w">    </span><span class="c">%% Deterministic Phase</span>
+<span class="w">    </span><span class="n">Note</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="n">Pipeline</span><span class="p">,</span><span class="w"> </span><span class="n">DetAgents</span><span class="p">:</span><span class="w"> </span><span class="n">Phase</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="n">Gathering</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Deterministic</span><span class="w"> </span><span class="n">Checks</span>
+<span class="w">    </span><span class="n">Pipeline</span><span class="o">-&gt;&gt;</span><span class="n">DetAgents</span><span class="p">:</span><span class="w"> </span><span class="mf">4.</span><span class="w"> </span><span class="n">Invoke</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">g</span><span class="p">.,</span><span class="w"> </span><span class="n">Demographics</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="n">Agent</span><span class="p">)</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">DetAgents</span>
+<span class="w">    </span><span class="n">DetAgents</span><span class="o">-&gt;&gt;</span><span class="n">Tools</span><span class="p">:</span><span class="w"> </span><span class="mf">5.</span><span class="w"> </span><span class="n">Fetch</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">Execute</span><span class="w"> </span><span class="n">Tools</span><span class="w"> </span><span class="p">(</span><span class="n">OCR</span><span class="p">,</span><span class="w"> </span><span class="n">DB</span><span class="w"> </span><span class="n">Lookup</span><span class="p">)</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">Tools</span>
+<span class="w">    </span><span class="n">Tools</span><span class="o">--&gt;&gt;</span><span class="n">DetAgents</span><span class="p">:</span><span class="w"> </span><span class="mf">6.</span><span class="w"> </span><span class="n">Return</span><span class="w"> </span><span class="n">Raw</span><span class="w"> </span><span class="n">Data</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Tools</span>
+<span class="w">    </span><span class="n">DetAgents</span><span class="o">--&gt;&gt;</span><span class="n">Pipeline</span><span class="p">:</span><span class="w"> </span><span class="mf">7.</span><span class="w"> </span><span class="n">Return</span><span class="w"> </span><span class="n">Structured</span><span class="w"> </span><span class="n">Results</span><span class="w"> </span><span class="p">(</span><span class="n">JSON</span><span class="p">)</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">DetAgents</span>
+
+<span class="w">    </span><span class="c">%% Non-Deterministic Phase</span>
+<span class="w">    </span><span class="n">Note</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="n">Pipeline</span><span class="p">,</span><span class="w"> </span><span class="n">ND_Agents</span><span class="p">:</span><span class="w"> </span><span class="n">Phase</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span><span class="w"> </span><span class="n">Cognitive</span><span class="w"> </span><span class="n">Analysis</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Non</span><span class="o">-</span><span class="n">Deterministic</span><span class="w"> </span><span class="n">Checks</span>
+<span class="w">    </span><span class="n">Pipeline</span><span class="o">-&gt;&gt;</span><span class="n">ND_Agents</span><span class="p">:</span><span class="w"> </span><span class="mf">8.</span><span class="w"> </span><span class="n">Invoke</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">g</span><span class="p">.,</span><span class="w"> </span><span class="n">Transaction</span><span class="w"> </span><span class="n">Review</span><span class="p">,</span><span class="w"> </span><span class="n">Risk</span><span class="w"> </span><span class="n">Assessment</span><span class="p">)</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">ND_Agents</span>
+<span class="w">    </span><span class="n">ND_Agents</span><span class="o">-&gt;&gt;</span><span class="n">Tools</span><span class="p">:</span><span class="w"> </span><span class="mf">9.</span><span class="w"> </span><span class="n">Fetch</span><span class="w"> </span><span class="n">Context</span><span class="w"> </span><span class="p">(</span><span class="n">Historical</span><span class="w"> </span><span class="n">Reviews</span><span class="p">,</span><span class="w"> </span><span class="n">Policies</span><span class="p">)</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">Tools</span>
+<span class="w">    </span><span class="n">Tools</span><span class="o">--&gt;&gt;</span><span class="n">ND_Agents</span><span class="p">:</span><span class="w"> </span><span class="mf">10.</span><span class="w"> </span><span class="n">Return</span><span class="w"> </span><span class="n">Context</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Tools</span>
+<span class="w">    </span><span class="n">ND_Agents</span><span class="o">--&gt;&gt;</span><span class="n">Pipeline</span><span class="p">:</span><span class="w"> </span><span class="mf">11.</span><span class="w"> </span><span class="n">Return</span><span class="w"> </span><span class="n">Analysis</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Risk</span><span class="w"> </span><span class="n">Scores</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">ND_Agents</span>
+
+<span class="w">    </span><span class="n">Pipeline</span><span class="o">--&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span><span class="mf">12.</span><span class="w"> </span><span class="n">Aggregate</span><span class="w"> </span><span class="n">Pipeline</span><span class="w"> </span><span class="n">Results</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Pipeline</span>
+
+<span class="w">    </span><span class="c">%% Validation &amp; Guardrails</span>
+<span class="w">    </span><span class="n">Hub</span><span class="o">-&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span><span class="mf">13.</span><span class="w"> </span><span class="n">Confidence</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Guardrail</span><span class="w"> </span><span class="n">Check</span>
+
+<span class="w">    </span><span class="n">alt</span><span class="w"> </span><span class="n">Confidence</span><span class="w"> </span><span class="n">LOW</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">High</span><span class="w"> </span><span class="n">Risk</span>
+<span class="w">        </span><span class="n">Hub</span><span class="o">--&gt;&gt;</span><span class="n">Human</span><span class="p">:</span><span class="w"> </span>14<span class="n">a</span><span class="p">.</span><span class="w"> </span><span class="n">Escalate</span><span class="w"> </span><span class="n">Case</span><span class="w"> </span><span class="p">(</span><span class="n">Manual</span><span class="w"> </span><span class="n">Investigation</span><span class="w"> </span><span class="n">Needed</span><span class="p">)</span>
+<span class="w">        </span><span class="n">activate</span><span class="w"> </span><span class="n">Human</span>
+<span class="w">        </span><span class="n">Human</span><span class="o">--&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span>15<span class="n">a</span><span class="p">.</span><span class="w"> </span><span class="n">Provide</span><span class="w"> </span><span class="n">Disposition</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Override</span>
+<span class="w">        </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Human</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="n">Confidence</span><span class="w"> </span><span class="n">HIGH</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Low</span><span class="w"> </span><span class="n">Risk</span>
+<span class="w">        </span><span class="n">Hub</span><span class="o">--&gt;&gt;</span><span class="n">Human</span><span class="p">:</span><span class="w"> </span>14<span class="n">b</span><span class="p">.</span><span class="w"> </span><span class="n">Submit</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Standard</span><span class="w"> </span><span class="n">Checker</span><span class="w"> </span><span class="n">Review</span>
+<span class="w">        </span><span class="n">activate</span><span class="w"> </span><span class="n">Human</span>
+<span class="w">        </span><span class="n">Human</span><span class="o">--&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span>15<span class="n">b</span><span class="p">.</span><span class="w"> </span><span class="n">Approve</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Finalize</span>
+<span class="w">        </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Human</span>
+<span class="w">    </span><span class="k">end</span>
+
+<span class="w">    </span><span class="c">%% Finalization</span>
+<span class="w">    </span><span class="n">Hub</span><span class="o">-&gt;&gt;</span><span class="n">Tools</span><span class="p">:</span><span class="w"> </span><span class="mf">16.</span><span class="w"> </span><span class="n">Generate</span><span class="w"> </span><span class="n">Final</span><span class="w"> </span><span class="n">KYC</span><span class="w"> </span><span class="n">Review</span><span class="w"> </span><span class="n">Document</span>
+<span class="w">    </span><span class="n">activate</span><span class="w"> </span><span class="n">Tools</span>
+<span class="w">    </span><span class="n">Tools</span><span class="o">--&gt;&gt;</span><span class="n">Hub</span><span class="p">:</span><span class="w"> </span><span class="mf">17.</span><span class="w"> </span><span class="n">Document</span><span class="w"> </span><span class="n">Generated</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Tools</span>
+
+<span class="w">    </span><span class="n">Hub</span><span class="o">--&gt;&gt;</span><span class="n">Maker</span><span class="p">:</span><span class="w"> </span><span class="mf">18.</span><span class="w"> </span><span class="n">Case</span><span class="w"> </span><span class="n">Completed</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Document</span><span class="w"> </span><span class="n">Ready</span>
+<span class="w">    </span><span class="n">deactivate</span><span class="w"> </span><span class="n">Hub</span>
+</code></pre></div>
+
+<h3 id="key-architectural-highlights-shown-above">Key Architectural Highlights Shown Above:</h3>
+<ol>
+<li><strong>Separation of Concerns:</strong> Deterministic tasks (like extracting an ID number) are separated from non-deterministic tasks (like interpreting transaction behavior). This prevents expensive LLMs from wasting tokens on simple data retrieval.</li>
+<li><strong>Sequential Dependency:</strong> The <code>Workflow Pipeline</code> ensures that deterministic agents gather all necessary facts before the non-deterministic agents attempt to analyze them.</li>
+<li><strong>Guardrails &amp; Escalation:</strong> The Hub (Supervisor) performs a critical confidence check (Step 13) before finalizing the packet. If the sub-agents disagree or express low confidence, the system routes directly to a human analyst rather than hallucinating an approval.</li>
+</ol>
+</body>
+</html>
