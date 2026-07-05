@@ -66,6 +66,23 @@ def convert_md_to_html(input_file, output_file=None):
             max-width: 100%;
         }}
     </style>
+    <!-- Add Mermaid JS support -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({{ startOnLoad: true }});
+        
+        // Find code blocks that markdown generated with class="mermaid" or language-mermaid
+        document.addEventListener("DOMContentLoaded", function() {{
+            const codeBlocks = document.querySelectorAll('code.language-mermaid');
+            codeBlocks.forEach(block => {{
+                const parent = block.parentElement; // Usually a <pre> tag
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.textContent = block.textContent;
+                parent.replaceWith(mermaidDiv);
+            }});
+        }});
+    </script>
 </head>
 <body>
     {html_content}
